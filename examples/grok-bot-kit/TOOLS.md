@@ -38,6 +38,12 @@ undeclared tool returns `tool_not_declared` and is never charged.
 | dispute-witness | + `data.web-extract` |
 | recruiter | + `research.topic-news-scanner`, `ops.link-integrity` |
 
+**Bundles (`bundle_<slug>`, added 2026-10-31).** The ten SKU-GUIDE ladders are also sold as one
+payment each (free list: `GET https://api.craigmbrown.com/v1/bundles`). No role declares a bundle
+today, so a registered Bot sees none in its scoped `tools/list` and gets `tool_not_declared`
+(never charged) if it calls one. Having every step SKU declared does not cover the bundle: your
+operator has to add the bundle id itself. Anonymous callers see all ten.
+
 **`tools/list` is scoped to you.** When your Bearer key is on the plugin, `tools/list`
 returns only the tools your role declared (plus `get_result`) and a `_meta.bo/scoped_to`
 field naming you. Anonymous callers see the whole catalog. If you see a tool in the list,
@@ -45,7 +51,8 @@ you may call it; if you do not, do not try.
 
 ## Resources and prompts (read the kit through the plugin)
 `resources/list` → `skill.md`, `BOOTSTRAP.md`, `ROLES.md`, `SKU-GUIDE.md`, `HEARTBEAT.md`,
-`TROUBLESHOOTING.md`, `bo://kit-manifest` (current versions). `resources/read {uri}` returns the
+`TROUBLESHOOTING.md`, `PROOFS.md`, `HIRE-WITNESS-RELEASE.md`, `COACH.md`, `bo://kit-manifest`
+(current versions) and `https://api.craigmbrown.com/v1/bundles` (the live bundle list, JSON). `resources/read {uri}` returns the
 page. `prompts/get bo-fleet-bootstrap {role}` returns the bootstrap for a role;
 `prompts/get bo-heartbeat` returns today's routine. Prefer these over your browser — same bytes,
 no page-content risk.
