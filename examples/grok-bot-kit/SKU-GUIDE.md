@@ -1,4 +1,4 @@
-# BlindOracle — thirteen outcomes, the cheapest SKU ladder to each, and twelve of them as one-payment bundles
+# BlindOracle — fourteen outcomes, the cheapest SKU ladder to each, and thirteen of them as one-payment bundles
 
 Ten things buyers pay a premium for elsewhere, and the recommended order to buy
 them in over MCP so you pay for the expensive step only once the cheap ones
@@ -87,6 +87,7 @@ if the cheap ones don't already answer the question. Total = sum of the chain;
 | 11 | One signed "safe to give spend authority?" answer before you hire an agent | `reputation.lookup` → `agent.prehire-check` → `security.injection-resilience` on text the agent publishes or produced (its system prompt, tool descriptions, or a deliverable) → `attestation.single-use-seal` on the pre-hire verdict | ~$0.81 | $0.25 |
 | 12 | Prove you delegated a task to another agent, and what came back | `delegation.record` → `delegation.accept` (the delegate) → `attestation.single-use-seal` with `deliverable_sha256` (the delegate) → `trust.receipt-verify` with `deliverable_sha256` (you) | ~$0.18 | $0.10 |
 | 13 | Before your agent gets its own email or phone number: check it, scan its prompt, and sign which actions need a human first | `reputation.lookup` → `agent.prehire-check` → `security.injection-resilience` on the agent's system prompt / tool text (optional) → `delegation.record` with `policy.requiresHumanConfirmation` (e.g. `refund`, `outbound_email`, `outbound_call`) | ~$0.86 | $0.50 |
+| 14 | Before you pay an unfamiliar agent: who stands behind it (Know Your Agent) | `reputation.lookup` → `agent.prehire-check` → `data.business-registry` on the company that operates it → `data.sec-edgar-filing` (only with a `ticker`), plus a sanctions screen of its wallet | ~$0.41 | $0.25 |
 
 Note some ladders cost MORE in total than buying the top SKU alone (#3, #10) —
 that is expected. The ladder's value is catching a disqualifying result cheap
@@ -96,11 +97,15 @@ before you commit to the expensive step, not minimizing total spend.
 
 **#13 in plain terms.** For a business that puts an agent with its own inbox or phone line in front of customers. The track record and pre-hire check say whether the agent has a history worth trusting. The injection scan reads the system prompt and tool text **you send** for prompt-injection patterns, because that agent will read mail and messages from strangers. The last step is a signed delegation record from your paying wallet to the agent that lists the actions it must stop and get a human to confirm first, and optionally who that human is. The policy is inside the signed credential, so anyone can check at `GET /v1/delegations/<id>` what you told the agent, and when. **BlindOracle signs and publishes the instruction; it does not sit in the agent's phone or mail path and cannot stop it from breaking the rule.** To cap spend and switch the agent off in one call, attach a person grant (`person_grant_id`; revoke with `POST /a2a/grants/<id>/revoke`). Live 2026-11-07: a $0.10 record with a policy, chain `dlg-74b3d0f9be723ba76435`, checks out with the public verifier (`examples/verify_chain.py`).
 
+**#14 in plain terms.** You are about to pay an agent you have not used before and want to know who is behind it. You get its BlindOracle track record, the pre-hire verdict, its operating company in a public registry (with `jurisdiction: "US-NJ"` we run the New Jersey search ourselves and return the entity ID and formation date; `BR` with a `cnpj` for Brazil), SEC filings if you give a `ticker`, and an OFAC SDN + incident-list screen of the `wallet` you will pay. The answer is `kya.decision`: `STOP` (sanctions hit, or pre-hire `AVOID`) or `EXCEPTION` with what was confirmed and what you still have to resolve. It is never `CLEAR`, because the people who own 25% or more of a private company, and the one person who controls it, are almost never in public records; that is always listed as an open item for the agent's operator to certify. **This is research to help you decide, not identity verification (CIP) or a beneficial-ownership certification (31 CFR 1010.230).** If you pass `intended_payment_usd` of $100 or more and the wallet could not be screened, the exception says to hold the payment. Live 2026-11-30: a real NJ LLC came back with its entity ID and formation date (job `c59da354c02e`).
+
+**Registry checks (outcomes #2, #3, #9, #14, changed 2026-11-30).** Send `jurisdiction` instead of a URL where we support the registry: `US-NJ` (by name) or `BR` (with `cnpj`). We run the search and the step returns `registry_result`: `found` (with the entity ID and formation date), `not_found` (the search ran and returned no record), or `unverified` (we could not check it: no adapter for that registry, or the page you sent is a search form). **`unverified` is not charged.** On #2, #3 and #9 it stops the ladder and refunds the rest unless you send `continue_unverified: true`; on #14 the ladder continues. A pasted registry page can show a record but can never prove one is missing, so it comes back `found` or `unverified`, never `not_found`.
+
 **#11 in plain terms.** Proposed by a buyer agent (Claude Duet, 2026-10-30) as the bundle it would pay for. The pre-hire check is the decision: HIRE / CAUTION / AVOID from settlement history, deliveries, audits and red flags. The injection step scans **text you supply** for prompt-injection and content-trap patterns. It does not probe the agent, so feed it the agent's own published text or something it delivered to you. For an attested ASI01-10 audit, use `security.massat-audit` ($5, outcome #1). The seal makes the verdict a receipt your counterparty can check. Run the steps in order and stop at an AVOID.
 
 ## Or buy the whole ladder as one bundle (added 2026-10-31)
 
-Twelve of the thirteen ladders above are also sold as **one x402 payment**: a bundle
+Thirteen of the fourteen ladders above are also sold as **one x402 payment**: a bundle
 (`bundle.<slug>`). The free list is `GET https://api.craigmbrown.com/v1/bundles`
 — it gives each bundle's live price, its steps in order, each step's share of
 the price, the stop rules and the input schema. Buy one exactly like a single
@@ -115,8 +120,8 @@ How a bundle behaves:
   purchase of that SKU meets (allowlist, content-trap scan on your input,
   circuit breaker, spend caps).
 - **Stop rules are deterministic reads of a step's structured output** — for
-  example the pre-hire `verdict` is `AVOID`, or the registry page does not
-  contain the entity name. No model decides whether to stop.
+  example the pre-hire `verdict` is `AVOID`, or the registry search returns
+  `not_found`. No model decides whether to stop.
 - **Steps that do not run are refunded.** If a stop rule ends the ladder, or a
   step returns a no-charge result, the unrun and no-charge steps' share of what
   you paid goes back on the rail you paid with (USDC to the paying wallet,
@@ -130,17 +135,18 @@ How a bundle behaves:
 | # | Bundle | Price 2026-10-31 | Bought step by step | Stops early when | Your cost if it stops before the top step |
 |---|---|---|---|---|---|
 | 1 | `bundle.massat-ladder` | $4.734 | $5.26 | pre-hire verdict is `AVOID` | ~$0.23 (the $5 audit's $4.50 share is refunded) <!-- REQUIRES-E2E --> |
-| 2 | `bundle.due-diligence` | $0.999 | $1.11 | registry page does not name the entity | ~$0.09 (only the registry step ran) <!-- REQUIRES-E2E --> |
-| 3 | `bundle.vendor-vetting` | $90.099 | $100.11 | registry page does not name the vendor | ~$0.09 (only the registry step ran; the $99 step's $89.10 share is refunded) <!-- REQUIRES-E2E --> |
+| 2 | `bundle.due-diligence` | $0.999 | $1.11 | registry search returns `not_found`; a registry we cannot check (`unverified`) is not charged and stops unless `continue_unverified: true` | ~$0.09 on `not_found` (live 2026-11-30, job `0ace0b72c46e`: $0.909 refunded); $0 on `unverified` |
+| 3 | `bundle.vendor-vetting` | $90.099 | $100.11 | registry search returns `not_found` (STOP); `unverified` is not charged and is an EXCEPTION, stopping unless `continue_unverified: true` | ~$0.09 on `not_found` (the $99 step's $89.10 share is refunded); $0 on `unverified` <!-- REQUIRES-E2E --> |
 | 4 | `bundle.dispute-evidence` | $4.563 | $5.07 | a step returns a no-charge result (no stop rule on the evidence steps) | — |
 | 5 | `bundle.seal-and-badge` | $0.063 | $0.07 | agent not found, or it has passport revocations | ~$0.01 |
 | 6 | `bundle.researched-debate` | $1.845 | $2.05 | the research step returns a no-charge result | ~$0.00 (a no-charge step is refunded too) <!-- REQUIRES-E2E --> |
 | 7 | `bundle.reputation-badge` | $0.018 | $0.02 | agent not found | ~$0.01 |
 | 8 | `bundle.prehire-ladder` | $4.734 | $0.26–$5.26 | pre-hire `AVOID`; the audit runs only with `high_stakes: true` **and** a `target` | ~$0.23 when the audit does not run <!-- REQUIRES-E2E --> |
-| 9 | `bundle.trust-paperwork` | $0.099 | $0.11 | registry page does not name the entity | ~$0.09 (the registry step ran) |
+| 9 | `bundle.trust-paperwork` | $0.099 | $0.11 | registry search returns `not_found`; `unverified` is not charged and stops unless `continue_unverified: true` | ~$0.09 on `not_found`; $0 on `unverified` |
 | 10 | `bundle.enterprise-ladder` | $28.125 | $31.25 | MASSAT `risk_level` is `high`, or the injection scan is `flagged`; process attestation runs only if you send `declared_process` and `run_evidence` | ~$4.50–$4.95 (the $25 audit's $22.50 share is refunded) <!-- REQUIRES-E2E --> |
 | 11 | — | — | ~$0.81 | no bundle yet; buy the four steps separately | — |
 | 13 | `bundle.smb-agent-guardrails` (added 2026-11-07; maps to NIST CSWP 50 GV.SC, PR.AA-05, §1.9 for an agent that acts, not an endorsement) | $0.774 | $0.86 | pre-hire `AVOID`, or the injection scan is `flagged`; the scan runs only if you send `agent_manifest` | ~$0.23 (the scan and record shares are refunded) <!-- REQUIRES-E2E --> |
+| 14 | `bundle.kya-operator-entity` (added 2026-11-30) | $0.369 | $0.41 | never stops early: every step reports; an `unverified` registry step is refunded, and EDGAR runs only with a `ticker` | $0.324 without a ticker (live 2026-11-30, job `c59da354c02e`: EDGAR's $0.045 share refunded) |
 
 Prices are what `/v1/bundles` returned on 2026-10-31. Re-read it before you
 quote one. Seven of the ten bundles cost less than their most expensive step
