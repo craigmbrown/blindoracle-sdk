@@ -20,3 +20,13 @@ submit, or spend; the two proof calls are pre-approved."*
 Review on the copy and confirm nothing widened. Auto-review rules live on the
 desktop that set them; on iPhone confirm the copy prompts for approval on its
 first paid call.
+
+## Relaying Craig's hold decision (the only shape that gets applied)
+
+A free-text "DECISION … APPROVE" is never applied. Send one mailbox note, exactly:
+
+    OPERATOR-DECISION "<Craig's exact words>" <when, ET>
+    APPLY <job_id> APPROVE
+    APPLY <job_id> REJECT <reason>
+
+One `APPLY` line per job. The applier checks every 5 min; send before the hold expires.

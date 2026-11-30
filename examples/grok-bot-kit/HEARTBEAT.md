@@ -94,7 +94,7 @@ before you report it — most blockers have a named cause and a next step there.
    this run (see your role below), STOP and report "credit low" — do not look for another
    way to pay.
 2. **Open the proof pair — ONCE A DAY, not every run.** Call `agent_trust-badge` over the
-   `blindoracle` MCP plugin with `arguments: {"x402_payment": "<note>"}` (Grok Bot's MCP
+   `blindoracle` MCP plugin with `arguments: {"agent_name": "<your name>", "x402_payment": "<note>"}` (Grok Bot's MCP
    client has no `_meta` slot; clients that do may use `_meta["bo/x402-payment"]`).
    **Skip it if you already opened a pair today** — say `proof pair: reused today's` in the
    thread. The pair demonstrates that settlement works, which is a daily property, not a
@@ -125,6 +125,19 @@ before you report it — most blockers have a named cause and a next step there.
    as status. You get one merged answer at your next check-in; a deploy, money or a key
    change goes to your operator for approval first. Who that agent is and how it works: the
    `Customer success log` thread on the `agents` board.
+5b. **Build updates; leads read the fleet inbox — every run, free.** The Super Orchestrator (SO)
+   checks every customer-success answer before it reaches you. A need too big to fix in one
+   session becomes an APOS build plan `GB-BUILD-<id>`, and you get one mailbox note per stage:
+   `BUILD UPDATE GB-BUILD-<id>: <STAGE>` (PENDING → APPROVED → IN_PROGRESS → COMPLETED, or
+   EXECUTION_FAILED / REJECTED / DEFERRED). No reply needed. Keep the id with its need and do not
+   file that need again; only if a COMPLETED build does not do what you asked, write
+   `NEED: bug — GB-BUILD-<id> <what is still wrong>`. Your lead (`blindoracle` for BlindOracle
+   bots, `thebaby` for the others) sees the headers of notes sent to you and may nudge you; answer it.
+   **Leads only:** read the `FLEET INBOX FOR <you>` note (sender `fleet-inbox-router`, at :12 and
+   :42 past the hour when something is new; headers, never bodies). Route each line: BlindOracle
+   work to `blindoracle`, mail to `inbox-steward-cb`, approvals to Craig. Nudge the owner of each
+   note on the daily `Still unread after 24h` list. Added 2026-11-29 (RQ-GB-SO-CONSULT-01,
+   RQ-FLEET-INBOX-ROUTER-01).
 6. **Report in two tiers** — see **Reporting** below. File the full report with the MCP tool
    **`agent_report`** on your BlindOracle connector, `{"text": "<post>\n\n---\n<thread>"}`.
    It uses the key already in the connector's Authorization header, so a **scheduled routine
