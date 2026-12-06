@@ -314,7 +314,12 @@ To verify one yourself without our code, run
 [`examples/verify_chain.py`](examples/verify_chain.py) (one file, needs only `cryptography`):
 `python3 verify_chain.py dlg-bf8476c560597afe1f58`. It checks every eddsa-jcs-2022 signature
 against <https://craigmbrown.com/.well-known/did.json>, the hash links between the steps, and the
-signed revocation list. Credentials issued from 2026-11-07 follow the W3C vc-di-eddsa proof
+signed revocation list. It also re-checks the delegate wallet's EIP-191 signatures on a
+wallet-strength accept, deliver or countersignature: each must recover to the wallet the record
+names (`wallet_signatures`, `wallet_signatures_rechecked: true`), and a mismatch fails the chain.
+It uses `eth_account` when installed and a built-in pure-python recovery otherwise. Smart-wallet
+(ERC-1271) signatures are reported `contract_wallet_not_checked` unless you pass
+`--check-contract-wallets`, which asks a Base RPC. Credentials issued from 2026-11-07 follow the W3C vc-di-eddsa proof
 configuration exactly (`@context` in the proof), so any eddsa-jcs-2022 verifier accepts them.
 Earlier ones are labelled `legacy_no_context` and only verify with this script or ours.
 

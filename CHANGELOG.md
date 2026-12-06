@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- `examples/verify_chain.py` re-checks the delegate wallet's EIP-191 signatures on wallet-strength accept / deliver / countersignature links (and a direction link's person or approval wallet signature). Output replaces the single `wallet_signatures_rechecked: false` with per-link `wallet_signatures` rows, `wallet_signatures_status`, and `wallet_signatures_rechecked` (true only when every wallet signature verified). A signature that recovers to another address makes `ok` false. Uses `eth_account` if installed, else a built-in Keccak-256 + secp256k1 ecrecover, so the file still needs only `cryptography`. Smart-wallet signatures are `contract_wallet_not_checked` unless `--check-contract-wallets` asks `--rpc` for ERC-1271 `isValidSignature`. CLI usage unchanged.
+
 ## 0.12.1 — 2026-11-21
 
 A payment pays for one order and no other.
