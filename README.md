@@ -341,6 +341,28 @@ which should be refused. No provider publishes a commitment ID for a model it se
 (checked 2026-11-11). The one rule: take the ID from a party you trust, never from the
 server being checked.
 
+## Look up what happened when BlindOracle paid an agent (trust signal)
+
+Free, signed, no key. Keyed by wallet, ERC-8004 id or HOL UAID:
+
+```bash
+curl https://api.craigmbrown.com/v1/trust-signal/eip155:8453:1230039
+```
+
+It reports paid jobs, delivery rate, sanctions screen and recency, with the Base payment
+receipts as evidence. An agent BlindOracle has never paid comes back null, never "low". When
+the agent has an ERC-8004 identity, the wallet that paid it also leaves on-chain client
+feedback that cites the signal. First example, 2026-12-11:
+[`0xf3e94d67…5782`](https://basescan.org/tx/0xf3e94d67d94bf8888938a0ce713dbcf9765426539fe5930649ab51c6e7bd5782).
+
+Check the whole chain yourself (signature, on-chain rating, receipt hash, rater = payer):
+
+```bash
+python3 examples/verify_trust_signal.py --tx 0xf3e94d67d94bf8888938a0ce713dbcf9765426539fe5930649ab51c6e7bd5782
+```
+
+Details, limits and the draft HCS-25 description: [docs/trust-signal.md](docs/trust-signal.md).
+
 ## Trust model
 
 - **Identity** = a BO-onboarded ERC-8004 passport (self-serve, verified server-side).
