@@ -98,8 +98,18 @@ def b58decode(s: str) -> bytes:
 
 
 def jcs(obj) -> bytes:
-    """RFC 8785 for these documents: no floats are used, so sorted keys + compact UTF-8."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    """RFC 8785 for these documents: sorted keys + compact UTF-8, and whole-number floats written
+    as integers (ECMAScript serializes 10.0 as 10). Trust signals carry floats such as 10.0 / 89.8;
+    delegation documents carry none, so their canonical form is unchanged."""
+    def norm(x):
+        if isinstance(x, float) and x.is_integer():
+            return int(x)
+        if isinstance(x, dict):
+            return {k: norm(v) for k, v in x.items()}
+        if isinstance(x, list):
+            return [norm(v) for v in x]
+        return x
+    return json.dumps(norm(obj), sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
 def get_json(url: str):

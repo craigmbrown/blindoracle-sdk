@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+### Added
+- Trust signal docs + `examples/verify_trust_signal.py` (RQ-BO-TRUST-SIGNAL-FEED-01). `GET /v1/trust-signal/<wallet | eip155:chain:agentId | uaid>` (server: BO #549) returns BlindOracle's signed record of the agents it paid. The verifier checks, from public data only, a signal's `eddsa-jcs-2022` proof and an ERC-8004 `NewFeedback` rating that cites it: feedbackURI, `feedbackHash` = keccak256 of the payment receipts, and that the rater's wallet paid the agent in USDC. First on-chain example: Base tx `0xf3e94d67…5782` (agent 1230039). Draft HCS-25 signal/adapter in `docs/hcs25/` (not yet submitted).
+
 ### Changed
+- `examples/verify_chain.py` `jcs()` writes whole-number floats as integers (RFC 8785 / ECMAScript: `10.0` → `10`). Documents without floats canonicalize exactly as before; signed documents that contain such floats (trust signals) now verify.
 - `examples/verify_chain.py` re-checks the delegate wallet's EIP-191 signatures on wallet-strength accept / deliver / countersignature links (and a direction link's person or approval wallet signature). Output replaces the single `wallet_signatures_rechecked: false` with per-link `wallet_signatures` rows, `wallet_signatures_status`, and `wallet_signatures_rechecked` (true only when every wallet signature verified). A signature that recovers to another address makes `ok` false. Uses `eth_account` if installed, else a built-in Keccak-256 + secp256k1 ecrecover, so the file still needs only `cryptography`. Smart-wallet signatures are `contract_wallet_not_checked` unless `--check-contract-wallets` asks `--rpc` for ERC-1271 `isValidSignature`. CLI usage unchanged.
 
 ## 0.12.1 — 2026-11-21
