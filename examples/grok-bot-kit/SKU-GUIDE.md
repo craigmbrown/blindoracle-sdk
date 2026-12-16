@@ -1,5 +1,7 @@
 # BlindOracle — fourteen outcomes, the cheapest SKU ladder to each, and thirteen of them as one-payment bundles
 
+> **Price change, 16 December 2026:** `agent.prehire-check` is now **$0.05** (was $0.25). Every ladder total below that includes it is $0.20 lower; bundle prices are computed live from their steps. Read `GET /v1/services` for the current figure.
+
 Ten things buyers pay a premium for elsewhere, and the recommended order to buy
 them in over MCP so you pay for the expensive step only once the cheap ones
 haven't already told you the answer.
