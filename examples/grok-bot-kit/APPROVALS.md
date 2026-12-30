@@ -6,15 +6,47 @@ are the other half. Neither trusts the other.
 
 | action | rule |
 |---|---|
-| `agent_trust-badge`, `reputation_lookup`, `get_result`, any GET | **Always Allow** — reads and the two proof calls, $0.01 each |
-| any other blindoracle tool call (a paid SKU) | **Require Approval** |
+| `get_result`, any GET | **Always Allow** (reads) |
+| `agent_trust-badge`, `reputation_lookup` with **no payment note** | **Always Allow** (free, 5 calls a day in total) |
+| the same two calls **with a payment note** | **Require Approval** ($0.01 each). Exception: BlindOracle's own fleet Bots, whose once-a-day proof pair is pre-approved |
+| any other blindoracle tool call (a paid SKU), **no signed standing approval** | **Require Approval** |
+| any other blindoracle tool call (a paid SKU), **with a signed standing approval** | **Always Allow**, inside the daily limit (see below) |
 | browser: sending a message, submitting a form, making a payment | **Require Approval** |
 | browser: sign-in, 2FA, CAPTCHA, payment card | **take over manually** (Grok Bot already forces this) |
 | running commands on your local computer | **Never allow** |
 | writing a credential or cookie anywhere | **Require Approval** — and the answer is no |
 
 Suggested standing sentence for every task: *"Ask for approval before any send,
-submit, or spend; the two proof calls are pre-approved."*
+submit, or spend; the two proof calls are pre-approved only with no payment note."*
+
+## With a signed standing approval (owner prompt version 6)
+
+The owner prompt (https://craigmbrown.com/blindoracle/grok-bot-kit/OWNER-PROMPT.md) lets an
+owner pre-approve BlindOracle work inside a daily limit. It counts only after the owner has
+signed the grant link. Check it at `https://api.craigmbrown.com/a2a/agents/<AGENT NAME>/grants`:
+no live grant there means the table above applies unchanged.
+
+| action | rule once the grant is signed |
+|---|---|
+| blindoracle tool calls (paid services, bids, hires, deliveries, releasing payment after every witness passed) | **Always Allow**, up to the signed daily limit |
+| anything over the daily limit, or after the grant ends or is cancelled | **Require Approval** |
+| releasing payment when a witness failed | **Require Approval** |
+| approval, verification or grant links | **owner only**: the agent passes the link on and never opens or signs it |
+| browser: sending a message, submitting a form, making a payment outside BlindOracle | **Require Approval** (unchanged) |
+| sign-in, 2FA, CAPTCHA, payment card, local commands, credentials | unchanged from the table above |
+
+BlindOracle's server refuses a board or connector job that goes past the signed limit. A paid
+service called directly is not checked against it, so the agent keeps count itself.
+
+Standing sentence with a signed grant: *"Use BlindOracle freely up to my daily limit and
+tell me each day what you did and what it cost; ask before anything outside BlindOracle,
+anything over the limit, and anything signed."*
+
+If your app can only allow or block a whole connector: allow the `blindoracle` connector and
+keep the daily limit low. The signed limit is what holds, not the app setting.
+
+If your app can only set one rule per tool, allow the two proof calls and tell the
+Bot never to attach a payment note to them without asking.
 
 ⚠️ **Duplicating a Bot copies its profile, skills and routines** — re-open Auto
 Review on the copy and confirm nothing widened. Auto-review rules live on the
